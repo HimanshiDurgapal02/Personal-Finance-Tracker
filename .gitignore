@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Env & secrets
+.env
+
+# Database (embedded postgres data)
+backend/data/
+.pgpw
+*.log
+
+# Build output
+frontend/dist/
+.vite/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
