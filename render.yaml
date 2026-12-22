@@ -1,0 +1,17 @@
+# Render Blueprint — one-click deploy configuration.
+# The app runs as a single web service: Express serves the API and the
+# built React frontend, and starts the bundled PostgreSQL on first boot
+# (demo data is re-created automatically after every restart).
+services:
+  - type: web
+    name: personal-finance-tracker
+    runtime: node
+    plan: free
+    buildCommand: npm run setup && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true

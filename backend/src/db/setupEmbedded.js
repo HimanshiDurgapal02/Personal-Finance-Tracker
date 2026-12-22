@@ -182,9 +182,13 @@ async function ensureDatabase(port) {
 function startCluster(pgCtl, port) {
   // Options contain no filesystem paths (socket dir is /tmp on POSIX and
   // unused on Windows), so spaces in the install path are harmless.
-  const serverOpts = IS_WINDOWS
-    ? `-p ${port} -c listen_addresses=127.0.0.1`
-    : `-p ${port} -k /tmp -c listen_addresses=127.0.0.1`;
+  // shared_buffers is capped at 64 MB so the app also fits inside small
+  // free-tier instances (512 MB) — plenty for this dataset.
+  const serverOpts =
+    (IS_WINDOWS
+      ? `-p ${port} -c listen_addresses=127.0.0.1`
+      : `-p ${port} -k /tmp -c listen_addresses=127.0.0.1`) +
+    ' -c shared_buffers=64MB -c max_connections=30';
 
   // stdio: 'inherit' -> pg_ctl and PostgreSQL messages appear live, so a
   // failure is never swallowed.
