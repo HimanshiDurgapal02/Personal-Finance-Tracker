@@ -28,8 +28,8 @@ function publicUser(row) {
  *             type: object
  *             required: [name, email, password]
  *             properties:
- *               name:   { type: string, example: "Asha Sharma" }
- *               email:  { type: string, format: email, example: "asha@example.com" }
+ *               name:   { type: string, example: "Demo User" }
+ *               email:  { type: string, format: email, example: "user@demo.com" }
  *               password: { type: string, minLength: 6, example: "Secret@123" }
  *     responses:
  *       201: { description: User created, returns token + user }

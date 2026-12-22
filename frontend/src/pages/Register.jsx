@@ -43,7 +43,7 @@ export default function Register() {
               name="name"
               value={form.name}
               onChange={onChange}
-              placeholder="Asha Sharma"
+              placeholder="Demo User"
               minLength={2}
               required
             />
