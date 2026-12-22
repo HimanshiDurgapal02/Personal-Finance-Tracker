@@ -22,6 +22,7 @@ function CategoryPieChart({ data }) {
           outerRadius={100}
           innerRadius={45}
           paddingAngle={2}
+          isAnimationActive={false}
         >
           {data.map((d) => (
             <Cell key={d.category} fill={d.color || '#6366f1'} stroke="transparent" />

@@ -8,6 +8,7 @@ const { validate } = require('../middleware/validate');
 const { sanitizeEmail, sanitizeText } = require('../utils/sanitize');
 
 const router = express.Router();
+const { authLimiter } = require('../middleware/rateLimiter');
 
 function publicUser(row) {
   return { id: row.id, name: row.name, email: row.email, role: row.role, created_at: row.created_at };
@@ -37,6 +38,7 @@ function publicUser(row) {
  */
 router.post(
   '/register',
+  authLimiter,
   [
     body('name').trim().isLength({ min: 2, max: 120 }).withMessage('name must be 2-120 chars'),
     body('email').isEmail().withMessage('valid email required').normalizeEmail(),
@@ -91,6 +93,7 @@ router.post(
  */
 router.post(
   '/login',
+  authLimiter,
   [
     body('email').isEmail().withMessage('valid email required').normalizeEmail(),
     body('password').notEmpty().withMessage('password required'),

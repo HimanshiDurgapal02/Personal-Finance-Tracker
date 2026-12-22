@@ -2,14 +2,21 @@ const { verifyToken } = require('../utils/jwt');
 
 /**
  * Authentication middleware.
- * Expects:  Authorization: Bearer <JWT>
+ * Accepts the JWT from (in order):
+ *   1. Authorization: Bearer <JWT>   (standard)
+ *   2. X-Access-Token: <JWT>         (fallback when a proxy strips Authorization)
+ *   3. ?access_token=<JWT>           (last-resort fallback, auto-retried by the client)
  * On success attaches { id, email, role, name } to req.user.
  */
 function authenticate(req, res, next) {
   const header = req.headers.authorization || '';
-  const [scheme, token] = header.split(' ');
+  const [scheme, bearer] = header.split(' ');
 
-  if (scheme !== 'Bearer' || !token) {
+  let token = scheme === 'Bearer' ? bearer : '';
+  if (!token) token = req.headers['x-access-token'] || '';
+  if (!token) token = req.query.access_token || '';
+
+  if (!token) {
     return res.status(401).json({
       error: 'Authentication required',
       message: 'Send a valid JWT in the Authorization: Bearer <token> header.',

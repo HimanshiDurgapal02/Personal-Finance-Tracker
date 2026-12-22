@@ -5,7 +5,7 @@ const EMPTY = { type: 'expense', amount: '', category_id: '', date: '', descript
 /**
  * Modal form for creating/editing a transaction.
  * Handlers are wrapped in useCallback so memoised children never re-render
- * unnecessarily (useCallback requirement of the assignment).
+ * when nothing in the form state has changed.
  */
 export default function TransactionForm({ categories, initial, canEdit, onSave, onClose }) {
   const [form, setForm] = useState(EMPTY);

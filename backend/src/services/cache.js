@@ -2,7 +2,7 @@
  * Cache service with Redis primary store and an automatic in-memory
  * fallback, so the application keeps working even when Redis is down.
  *
- * TTLs (per assignment):
+ * TTLs:
  *   - analytics : 15 minutes
  *   - categories: 1 hour
  *
@@ -28,15 +28,16 @@ const memoryStore = new Map();
 
 function connect() {
   try {
-    client = new Redis({
-      host: config.redis.host,
-      port: config.redis.port,
+    const options = {
       lazyConnect: true,
       maxRetriesPerRequest: 1,
       retryStrategy: (times) => (times > 2 ? null : 1000),
       enableOfflineQueue: false,
       connectTimeout: 2000,
-    });
+    };
+    client = config.redis.url
+      ? new Redis(config.redis.url, options)
+      : new Redis({ host: config.redis.host, port: config.redis.port, ...options });
     client.on('ready', () => {
       stats.backend = 'redis';
       console.log('[cache] connected to Redis');

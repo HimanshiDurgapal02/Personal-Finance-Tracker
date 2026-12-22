@@ -37,8 +37,8 @@ function IncomeExpenseBarChart({ data, xKey = 'month', labelFormatter = formatMo
           contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
         />
         <Legend />
-        <Bar dataKey="income" name="Income" fill="#22c55e" radius={[4, 4, 0, 0]} />
-        <Bar dataKey="expense" name="Expense" fill="#ef4444" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="income" name="Income" fill="#22c55e" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+        <Bar dataKey="expense" name="Expense" fill="#ef4444" radius={[4, 4, 0, 0]} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   );

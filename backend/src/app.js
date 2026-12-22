@@ -37,11 +37,19 @@ app.use(cors({ origin: config.corsOrigins === '*' ? true : config.corsOrigins })
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 app.use(compression());
-if (config.env !== 'test') app.use(morgan(config.env === 'production' ? 'combined' : 'dev'));
+if (config.env !== 'test') {
+  // Never write tokens into access logs
+  morgan.token('url', (req) =>
+    String(req.originalUrl).replace(/([?&])access_token=[^&]*/, '$1access_token=***')
+  );
+  app.use(morgan(config.env === 'production' ? 'combined' : 'dev'));
+}
 
-// --- Rate limiting (per assignment) ---------------------------------------
+// --- Rate limiting ---------------------------------------------------------
+// Auth credential endpoints (login/register) get the strict 5/15 min limit —
+// applied per-route in routes/auth.js so that token-bearing reads like
+// GET /auth/me (fired on every page load) do not consume login attempts.
 app.use('/api', generalLimiter);
-app.use('/api/auth', authLimiter);
 app.use('/api/transactions', transactionLimiter);
 app.use('/api/analytics', analyticsLimiter);
 

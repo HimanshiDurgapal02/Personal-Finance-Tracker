@@ -17,5 +17,16 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // The chart library lives in its own lazy-loaded chunk (only the
+    // dashboard requests it); it is legitimately big, so raise vite's
+    // advisory size limit instead of splitting d3 internals further.
+    chunkSizeWarningLimit: 700,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          recharts: ['recharts'],
+        },
+      },
+    },
   },
 });

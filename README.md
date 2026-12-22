@@ -56,7 +56,7 @@ A full-stack personal finance application that lets users manage income and expe
 
 | Layer      | Technology |
 |------------|------------|
-| Frontend   | React 18, Vite, React Router 6, Recharts, react-window, Axios |
+| Frontend   | React 18, Vite, React Router 7, Recharts, react-window, Axios |
 | Backend    | Node.js 20, Express 4 |
 | Database   | PostgreSQL 17 (embedded dev option included) |
 | Cache      | Redis 7 (auto in-memory fallback if unreachable) |
@@ -240,7 +240,7 @@ the role claim inside the JWT, plus row-ownership checks in the service layer.
 | Virtual scrolling | `react-window` `FixedSizeList` renders only visible transaction rows |
 | Pagination | server-side `page`/`limit` (max 100) with total counts |
 | Caching | Redis cache-aside: analytics **TTL 900 s**, categories **TTL 3600 s**; `invalidateUser()` runs on every transaction write; automatic in-memory fallback if Redis is down |
-| Rate limiting | `express-rate-limit` — auth 5/15 min, transactions 100/h, analytics 50/h |
+| Rate limiting | `express-rate-limit` — credential endpoints (login/register) 5/15 min, transactions 100/h, analytics 50/h |
 | Compression | `compression()` gzip middleware |
 
 **Measuring cache effectiveness** (admin token required):
@@ -277,11 +277,36 @@ subsequent requests inside the TTL are served from Redis in ~2–4 ms.
 - **Token-based API** — all protected routes require
   `Authorization: Bearer <JWT>`; tokens carry `sub`, `role` claims verified with
   `JWT_SECRET`; expiring tokens return `401` and the frontend clears the session.
+  For proxies that strip the `Authorization` header, the API also accepts an
+  `X-Access-Token` header and an `access_token` query parameter (retried
+  automatically by the client), and access logs redact the token.
 - **Rate limiting** — brute-force protection on auth (5/15 min).
 - **Payload limits** — JSON bodies capped at 10 kb; validation via
   `express-validator` on every write endpoint.
 - **Row-level tenancy** — non-admin users can only touch their own rows
   (checked in the service layer even when a valid token is presented).
+
+---
+
+## Decisions & trade-offs
+
+- **Embedded PostgreSQL for local dev** — `npm start` works on a clean machine
+  with no database installed; real deployments just set `DATABASE_URL` instead.
+- **Redis with in-memory fallback** — the API keeps working when Redis is not
+  running locally, while still caching analytics (15 min) and categories (1 h)
+  with invalidation on every write.
+- **API pagination + virtual scrolling together** — the server pages the data
+  (25/page) and the UI windows the rows, so the list stays smooth even with
+  thousands of transactions.
+- **RBAC from JWT claims** — one middleware checks the role carried by the
+  token, so API and UI always agree on what each role may do.
+
+## What I'd improve with more time
+
+- Automated tests (auth and transactions first)
+- Short-lived access tokens with refresh-token rotation
+- Infinite scroll instead of numbered pagination
+- Friendlier error toasts with automatic retry on the frontend
 
 ---
 

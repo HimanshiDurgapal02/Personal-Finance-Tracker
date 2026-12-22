@@ -5,7 +5,7 @@
  *   npm run db:seed
  */
 const bcrypt = require('bcryptjs');
-const { pool, query, transaction } = require('./pool');
+const { query, transaction, endPool } = require('./pool');
 const { migrate } = require('./migrate');
 
 const CATEGORIES = [
@@ -196,13 +196,19 @@ function iso(d) {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
-seed()
-  .then(() => {
-    console.log('[seed] done');
-    return pool.end();
-  })
-  .catch(async (err) => {
-    console.error('[seed] failed:', err);
-    await pool.end();
-    process.exit(1);
-  });
+// When run directly (`npm run db:seed`) close the pool when finished;
+// when imported (e.g. by server.js on first boot) leave it open.
+if (require.main === module) {
+  seed()
+    .then(() => {
+      console.log('[seed] done');
+      return endPool();
+    })
+    .catch(async (err) => {
+      console.error('[seed] failed:', err);
+      await endPool();
+      process.exit(1);
+    });
+}
+
+module.exports = { seed };

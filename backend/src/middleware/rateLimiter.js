@@ -11,7 +11,7 @@ const baseOptions = {
   },
 };
 
-/** Auth endpoints: 5 requests per 15 minutes (per assignment). */
+/** Auth endpoints: 5 requests per 15 minutes. */
 const authLimiter = rateLimit({
   ...baseOptions,
   windowMs: config.rateLimit.auth.windowMs,
@@ -22,7 +22,7 @@ const authLimiter = rateLimit({
   },
 });
 
-/** Transaction endpoints: 100 requests per hour (per assignment). */
+/** Transaction endpoints: 100 requests per hour. */
 const transactionLimiter = rateLimit({
   ...baseOptions,
   windowMs: config.rateLimit.transactions.windowMs,
@@ -33,7 +33,7 @@ const transactionLimiter = rateLimit({
   },
 });
 
-/** Analytics endpoints: 50 requests per hour (per assignment). */
+/** Analytics endpoints: 50 requests per hour. */
 const analyticsLimiter = rateLimit({
   ...baseOptions,
   windowMs: config.rateLimit.analytics.windowMs,
